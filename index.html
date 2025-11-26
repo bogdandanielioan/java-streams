@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Streams — Tutorial Complet</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@400;600;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-code: #1a1a24;
+            --accent-orange: #ff6b35;
+            --accent-cyan: #00d4aa;
+            --accent-purple: #a855f7;
+            --accent-yellow: #fbbf24;
+            --text-primary: #f0f0f5;
+            --text-secondary: #9090a0;
+            --text-muted: #606070;
+            --border-color: #2a2a3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse 80% 50% at 20% 40%, rgba(255, 107, 53, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 60%, rgba(0, 212, 170, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse 50% 30% at 50% 80%, rgba(168, 85, 247, 0.05) 0%, transparent 50%);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: conic-gradient(from 180deg, transparent, var(--accent-orange), transparent 30%);
+            opacity: 0.1;
+            animation: rotate 20s linear infinite;
+            border-radius: 50%;
+        }
+
+        @keyframes rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-badge::before {
+            content: '☕';
+            font-size: 1.1rem;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 900;
+            text-align: center;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease-out 0.1s both;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 600px;
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-orange), #ff8c5a);
+            color: var(--bg-primary);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1rem 2rem;
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--accent-orange);
+            font-size: 1.1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-cyan);
+        }
+
+        /* Main Content */
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .toc h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toc h2::before {
+            content: '📑';
+        }
+
+        .toc-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .toc-list a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .toc-list a:hover {
+            border-color: var(--accent-orange);
+            color: var(--text-primary);
+            transform: translateX(5px);
+        }
+
+        .toc-list .num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-orange);
+            min-width: 24px;
+        }
+
+        /* Sections */
+        section {
+            margin-bottom: 5rem;
+            scroll-margin-top: 6rem;
+        }
+
+        section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-orange), transparent);
+            border-radius: 2px;
+        }
+
+        section h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin: 2.5rem 0 1rem;
+            color: var(--accent-cyan);
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Code Blocks */
+        pre {
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        pre::before {
+            content: 'Java';
+            position: absolute;
+            top: 0.75rem;
+            right: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            background: var(--bg-secondary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Inline code */
+        p code, li code {
+            background: var(--bg-code);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            color: var(--accent-yellow);
+            font-size: 0.9em;
+        }
+
+        /* Syntax Highlighting */
+        .keyword { color: var(--accent-purple); }
+        .type { color: var(--accent-cyan); }
+        .string { color: #86efac; }
+        .number { color: var(--accent-yellow); }
+        .comment { color: var(--text-muted); font-style: italic; }
+        .method { color: var(--accent-orange); }
+        .annotation { color: #f472b6; }
+
+        /* Info Boxes */
+        .info-box {
+            background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(0, 212, 170, 0.05));
+            border-left: 4px solid var(--accent-cyan);
+            border-radius: 0 12px 12px 0;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .info-box.warning {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 107, 53, 0.05));
+            border-left-color: var(--accent-orange);
+        }
+
+        .info-box h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-box p {
+            margin-bottom: 0;
+            font-size: 1rem;
+        }
+
+        /* Diagram */
+        .stream-diagram {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pipeline-item {
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .pipeline-source {
+            background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+            color: white;
+        }
+
+        .pipeline-intermediate {
+            background: linear-gradient(135deg, var(--accent-cyan), #0891b2);
+            color: var(--bg-primary);
+        }
+
+        .pipeline-terminal {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-yellow));
+            color: var(--bg-primary);
+        }
+
+        .pipeline-arrow {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        /* Method Cards */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .method-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .method-card:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-3px);
+        }
+
+        .method-card h4 {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-orange);
+            margin-bottom: 0.5rem;
+        }
+
+        .method-card p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+            color: var(--text-secondary);
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 1.5rem 0;
+            padding-left: 1.5rem;
+        }
+
+        li {
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            section h2 {
+                font-size: 2rem;
+            }
+
+            pre {
+                padding: 1rem;
+                font-size: 0.8rem;
+            }
+
+            .pipeline {
+                flex-direction: column;
+            }
+
+            .pipeline-arrow {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            font-size: 0.95rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comparison-table th {
+            background: var(--bg-secondary);
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            color: var(--text-secondary);
+        }
+
+        .comparison-table tr:hover td {
+            background: var(--bg-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+
+    <nav>
+        <div class="nav-logo">&lt;Stream/&gt;</div>
+        <ul class="nav-links">
+            <li><a href="#introducere">Introducere</a></li>
+            <li><a href="#operatii">Operații</a></li>
+            <li><a href="#colectori">Colectori</a></li>
+            <li><a href="#paralel">Paralel</a></li>
+            <li><a href="#exemple">Exemple</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <span class="hero-badge">Java 8+ API</span>
+        <h1>Java <span class="highlight">Streams</span></h1>
+        <p class="hero-subtitle">
+            Procesează colecții de date elegant și eficient cu programare funcțională în Java
+        </p>
+        <div class="hero-cta">
+            <a href="#introducere" class="btn btn-primary">Începe Tutorialul</a>
+            <a href="#exemple" class="btn btn-secondary">Vezi Exemple</a>
+        </div>
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+        </div>
+    </header>
+
+    <main>
+        <div class="toc">
+            <h2>Cuprins</h2>
+            <ul class="toc-list">
+                <li><a href="#introducere"><span class="num">01</span> Ce sunt Stream-urile?</a></li>
+                <li><a href="#creare"><span class="num">02</span> Crearea Stream-urilor</a></li>
+                <li><a href="#operatii"><span class="num">03</span> Operații Intermediare</a></li>
+                <li><a href="#terminale"><span class="num">04</span> Operații Terminale</a></li>
+                <li><a href="#colectori"><span class="num">05</span> Collectors</a></li>
+                <li><a href="#paralel"><span class="num">06</span> Parallel Streams</a></li>
+                <li><a href="#optional"><span class="num">07</span> Optional & Streams</a></li>
+                <li><a href="#exemple"><span class="num">08</span> Exemple Practice</a></li>
+            </ul>
+        </div>
+
+        <section id="introducere">
+            <h2>Ce sunt Stream-urile?</h2>
+            <p>
+                Un <code>Stream</code> în Java este o secvență de elemente care suportă operații de procesare 
+                secvențiale și paralele. Introdus în Java 8, Stream API permite scrierea codului într-un 
+                stil declarativ, similar cu interogările SQL.
+            </p>
+
+            <div class="info-box">
+                <h4>💡 Caracteristici cheie</h4>
+                <p>
+                    Stream-urile nu stochează date, nu modifică sursa originală și sunt evaluate lazy 
+                    (doar când e necesar). Pot fi folosite o singură dată.
+                </p>
+            </div>
+
+            <h3>Anatomia unui Stream Pipeline</h3>
+            <div class="stream-diagram">
+                <div class="pipeline">
+                    <span class="pipeline-item pipeline-source">Sursă</span>
+                    <span class="pipeline-arrow">→</span>
+                    <span class="pipeline-item pipeline-intermediate">filter()</span>
+                    <span class="pipeline-arrow">→</span>
+                    <span class="pipeline-item pipeline-intermediate">map()</span>
+                    <span class="pipeline-arrow">→</span>
+                    <span class="pipeline-item pipeline-intermediate">sorted()</span>
+                    <span class="pipeline-arrow">→</span>
+                    <span class="pipeline-item pipeline-terminal">collect()</span>
+                </div>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Caracteristică</th>
+                        <th>Collection</th>
+                        <th>Stream</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Stocare date</td>
+                        <td>Da</td>
+                        <td>Nu</td>
+                    </tr>
+                    <tr>
+                        <td>Modificare sursă</td>
+                        <td>Da</td>
+                        <td>Nu</td>
+                    </tr>
+                    <tr>
+                        <td>Iterare</td>
+                        <td>Externă (for-each)</td>
+                        <td>Internă (automată)</td>
+                    </tr>
+                    <tr>
+                        <td>Reutilizare</td>
+                        <td>Multiplă</td>
+                        <td>O singură dată</td>
+                    </tr>
+                    <tr>
+                        <td>Evaluare</td>
+                        <td>Eager</td>
+                        <td>Lazy</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="creare">
+            <h2>Crearea Stream-urilor</h2>
+            <p>
+                Există multiple modalități de a crea un Stream în Java. Iată cele mai comune:
+            </p>
+
+            <h3>Din Colecții</h3>
+<pre><code><span class="type">List</span>&lt;<span class="type">String</span>&gt; lista = <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="string">"Java"</span>, <span class="string">"Python"</span>, <span class="string">"JavaScript"</span>);
+
+<span class="comment">// Creare stream din listă</span>
+<span class="type">Stream</span>&lt;<span class="type">String</span>&gt; stream = lista.<span class="method">stream</span>();
+
+<span class="comment">// Stream paralel</span>
+<span class="type">Stream</span>&lt;<span class="type">String</span>&gt; parallelStream = lista.<span class="method">parallelStream</span>();</code></pre>
+
+            <h3>Din Array-uri</h3>
+<pre><code><span class="type">String</span>[] arr = {<span class="string">"A"</span>, <span class="string">"B"</span>, <span class="string">"C"</span>};
+<span class="type">Stream</span>&lt;<span class="type">String</span>&gt; streamArr = <span class="type">Arrays</span>.<span class="method">stream</span>(arr);
+
+<span class="comment">// Sau folosind Stream.of()</span>
+<span class="type">Stream</span>&lt;<span class="type">String</span>&gt; streamOf = <span class="type">Stream</span>.<span class="method">of</span>(<span class="string">"X"</span>, <span class="string">"Y"</span>, <span class="string">"Z"</span>);</code></pre>
+
+            <h3>Stream-uri Generate</h3>
+<pre><code><span class="comment">// Stream infinit cu generate</span>
+<span class="type">Stream</span>&lt;<span class="type">Double</span>&gt; randomNumbers = <span class="type">Stream</span>.<span class="method">generate</span>(<span class="type">Math</span>::random)
+    .<span class="method">limit</span>(<span class="number">5</span>);
+
+<span class="comment">// Stream infinit cu iterate</span>
+<span class="type">Stream</span>&lt;<span class="type">Integer</span>&gt; evenNumbers = <span class="type">Stream</span>.<span class="method">iterate</span>(<span class="number">0</span>, n -> n + <span class="number">2</span>)
+    .<span class="method">limit</span>(<span class="number">10</span>);
+
+<span class="comment">// IntStream pentru range-uri</span>
+<span class="type">IntStream</span> range = <span class="type">IntStream</span>.<span class="method">range</span>(<span class="number">1</span>, <span class="number">100</span>); <span class="comment">// 1-99</span>
+<span class="type">IntStream</span> rangeClosed = <span class="type">IntStream</span>.<span class="method">rangeClosed</span>(<span class="number">1</span>, <span class="number">100</span>); <span class="comment">// 1-100</span></code></pre>
+
+            <h3>Din Fișiere</h3>
+<pre><code><span class="comment">// Citire fișier linie cu linie</span>
+<span class="keyword">try</span> (<span class="type">Stream</span>&lt;<span class="type">String</span>&gt; lines = <span class="type">Files</span>.<span class="method">lines</span>(<span class="type">Paths</span>.<span class="method">get</span>(<span class="string">"file.txt"</span>))) {
+    lines.<span class="method">forEach</span>(<span class="type">System</span>.out::println);
+}</code></pre>
+        </section>
+
+        <section id="operatii">
+            <h2>Operații Intermediare</h2>
+            <p>
+                Operațiile intermediare returnează un nou stream și sunt evaluate lazy. 
+                Ele nu procesează datele până când o operație terminală nu este apelată.
+            </p>
+
+            <div class="method-grid">
+                <div class="method-card">
+                    <h4>filter()</h4>
+                    <p>Filtrează elementele pe baza unei condiții (Predicate)</p>
+                </div>
+                <div class="method-card">
+                    <h4>map()</h4>
+                    <p>Transformă fiecare element folosind o funcție</p>
+                </div>
+                <div class="method-card">
+                    <h4>flatMap()</h4>
+                    <p>Aplatizează stream-uri nested într-un singur stream</p>
+                </div>
+                <div class="method-card">
+                    <h4>distinct()</h4>
+                    <p>Elimină duplicatele (bazat pe equals())</p>
+                </div>
+                <div class="method-card">
+                    <h4>sorted()</h4>
+                    <p>Sortează elementele natural sau cu Comparator</p>
+                </div>
+                <div class="method-card">
+                    <h4>peek()</h4>
+                    <p>Execută o acțiune pentru fiecare element (debugging)</p>
+                </div>
+                <div class="method-card">
+                    <h4>limit()</h4>
+                    <p>Limitează numărul de elemente procesate</p>
+                </div>
+                <div class="method-card">
+                    <h4>skip()</h4>
+                    <p>Sare peste primele n elemente</p>
+                </div>
+            </div>
+
+            <h3>Exemple de Cod</h3>
+<pre><code><span class="type">List</span>&lt;<span class="type">String</span>&gt; nume = <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="string">"Ana"</span>, <span class="string">"Maria"</span>, <span class="string">"Ion"</span>, <span class="string">"Ana"</span>, <span class="string">"Bogdan"</span>);
+
+<span class="comment">// filter() - păstrează doar numele care încep cu 'A'</span>
+nume.<span class="method">stream</span>()
+    .<span class="method">filter</span>(n -> n.<span class="method">startsWith</span>(<span class="string">"A"</span>))
+    .<span class="method">forEach</span>(<span class="type">System</span>.out::println); <span class="comment">// Ana, Ana</span>
+
+<span class="comment">// map() - convertește la uppercase</span>
+nume.<span class="method">stream</span>()
+    .<span class="method">map</span>(<span class="type">String</span>::toUpperCase)
+    .<span class="method">forEach</span>(<span class="type">System</span>.out::println); <span class="comment">// ANA, MARIA, ION...</span>
+
+<span class="comment">// distinct() + sorted()</span>
+nume.<span class="method">stream</span>()
+    .<span class="method">distinct</span>()
+    .<span class="method">sorted</span>()
+    .<span class="method">forEach</span>(<span class="type">System</span>.out::println); <span class="comment">// Ana, Bogdan, Ion, Maria</span></code></pre>
+
+            <h3>flatMap() în Detaliu</h3>
+<pre><code><span class="type">List</span>&lt;<span class="type">List</span>&lt;<span class="type">Integer</span>&gt;&gt; listaDeListe = <span class="type">Arrays</span>.<span class="method">asList</span>(
+    <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>),
+    <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="number">4</span>, <span class="number">5</span>),
+    <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="number">6</span>, <span class="number">7</span>, <span class="number">8</span>)
+);
+
+<span class="comment">// Aplatizare în un singur stream</span>
+<span class="type">List</span>&lt;<span class="type">Integer</span>&gt; toateNumerele = listaDeListe.<span class="method">stream</span>()
+    .<span class="method">flatMap</span>(<span class="type">List</span>::stream)
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());
+<span class="comment">// Rezultat: [1, 2, 3, 4, 5, 6, 7, 8]</span></code></pre>
+        </section>
+
+        <section id="terminale">
+            <h2>Operații Terminale</h2>
+            <p>
+                Operațiile terminale produc un rezultat sau un efect secundar și 
+                declanșează procesarea întregului pipeline.
+            </p>
+
+            <div class="method-grid">
+                <div class="method-card">
+                    <h4>collect()</h4>
+                    <p>Colectează rezultatele într-o colecție sau alt format</p>
+                </div>
+                <div class="method-card">
+                    <h4>forEach()</h4>
+                    <p>Execută o acțiune pentru fiecare element</p>
+                </div>
+                <div class="method-card">
+                    <h4>reduce()</h4>
+                    <p>Combină elementele într-un singur rezultat</p>
+                </div>
+                <div class="method-card">
+                    <h4>count()</h4>
+                    <p>Numără elementele din stream</p>
+                </div>
+                <div class="method-card">
+                    <h4>findFirst() / findAny()</h4>
+                    <p>Returnează primul/un element ca Optional</p>
+                </div>
+                <div class="method-card">
+                    <h4>anyMatch() / allMatch() / noneMatch()</h4>
+                    <p>Verifică dacă elementele satisfac o condiție</p>
+                </div>
+                <div class="method-card">
+                    <h4>min() / max()</h4>
+                    <p>Găsește minimul/maximul folosind Comparator</p>
+                </div>
+                <div class="method-card">
+                    <h4>toArray()</h4>
+                    <p>Convertește stream-ul într-un array</p>
+                </div>
+            </div>
+
+            <h3>reduce() - Agregare Puternică</h3>
+<pre><code><span class="type">List</span>&lt;<span class="type">Integer</span>&gt; numere = <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>);
+
+<span class="comment">// Suma tuturor numerelor</span>
+<span class="keyword">int</span> suma = numere.<span class="method">stream</span>()
+    .<span class="method">reduce</span>(<span class="number">0</span>, (a, b) -> a + b);
+<span class="comment">// sau: .reduce(0, Integer::sum)</span>
+
+<span class="comment">// Produsul tuturor numerelor</span>
+<span class="keyword">int</span> produs = numere.<span class="method">stream</span>()
+    .<span class="method">reduce</span>(<span class="number">1</span>, (a, b) -> a * b);
+
+<span class="comment">// Concatenare string-uri</span>
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; cuvinte = <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="string">"Java"</span>, <span class="string">"este"</span>, <span class="string">"cool"</span>);
+<span class="type">String</span> propozitie = cuvinte.<span class="method">stream</span>()
+    .<span class="method">reduce</span>(<span class="string">""</span>, (a, b) -> a + <span class="string">" "</span> + b).<span class="method">trim</span>();
+<span class="comment">// Rezultat: "Java este cool"</span></code></pre>
+
+            <h3>Operații de Matching</h3>
+<pre><code><span class="type">List</span>&lt;<span class="type">Integer</span>&gt; numere = <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="number">2</span>, <span class="number">4</span>, <span class="number">6</span>, <span class="number">8</span>, <span class="number">10</span>);
+
+<span class="comment">// Toate numerele sunt pare?</span>
+<span class="keyword">boolean</span> toatePare = numere.<span class="method">stream</span>()
+    .<span class="method">allMatch</span>(n -> n % <span class="number">2</span> == <span class="number">0</span>); <span class="comment">// true</span>
+
+<span class="comment">// Există vreun număr > 5?</span>
+<span class="keyword">boolean</span> existaMaiMare = numere.<span class="method">stream</span>()
+    .<span class="method">anyMatch</span>(n -> n > <span class="number">5</span>); <span class="comment">// true</span>
+
+<span class="comment">// Niciunul nu e negativ?</span>
+<span class="keyword">boolean</span> niciunNegativ = numere.<span class="method">stream</span>()
+    .<span class="method">noneMatch</span>(n -> n < <span class="number">0</span>); <span class="comment">// true</span></code></pre>
+        </section>
+
+        <section id="colectori">
+            <h2>Collectors</h2>
+            <p>
+                Clasa <code>Collectors</code> oferă implementări pentru operația <code>collect()</code> 
+                care permit transformarea stream-urilor în diverse structuri de date.
+            </p>
+
+            <h3>Colectori de Bază</h3>
+<pre><code><span class="type">List</span>&lt;<span class="type">String</span>&gt; nume = <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="string">"Ana"</span>, <span class="string">"Ion"</span>, <span class="string">"Maria"</span>, <span class="string">"Ana"</span>);
+
+<span class="comment">// toList()</span>
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; lista = nume.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());
+
+<span class="comment">// toSet() - elimină duplicatele</span>
+<span class="type">Set</span>&lt;<span class="type">String</span>&gt; set = nume.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toSet</span>());
+
+<span class="comment">// joining() - concatenare</span>
+<span class="type">String</span> joined = nume.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">joining</span>(<span class="string">", "</span>));
+<span class="comment">// Rezultat: "Ana, Ion, Maria, Ana"</span>
+
+<span class="comment">// counting()</span>
+<span class="keyword">long</span> count = nume.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">counting</span>());</code></pre>
+
+            <h3>groupingBy() - Grupare</h3>
+<pre><code><span class="type">List</span>&lt;<span class="type">Persoana</span>&gt; persoane = <span class="type">Arrays</span>.<span class="method">asList</span>(
+    <span class="keyword">new</span> <span class="type">Persoana</span>(<span class="string">"Ana"</span>, <span class="number">25</span>, <span class="string">"București"</span>),
+    <span class="keyword">new</span> <span class="type">Persoana</span>(<span class="string">"Ion"</span>, <span class="number">30</span>, <span class="string">"Cluj"</span>),
+    <span class="keyword">new</span> <span class="type">Persoana</span>(<span class="string">"Maria"</span>, <span class="number">25</span>, <span class="string">"București"</span>),
+    <span class="keyword">new</span> <span class="type">Persoana</span>(<span class="string">"Dan"</span>, <span class="number">35</span>, <span class="string">"Cluj"</span>)
+);
+
+<span class="comment">// Grupare după oraș</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;<span class="type">Persoana</span>&gt;&gt; grupateOras = persoane.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">groupingBy</span>(<span class="type">Persoana</span>::getOras));
+
+<span class="comment">// Grupare după vârstă cu numărare</span>
+<span class="type">Map</span>&lt;<span class="type">Integer</span>, <span class="type">Long</span>&gt; countByAge = persoane.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">groupingBy</span>(
+        <span class="type">Persoana</span>::getVarsta,
+        <span class="type">Collectors</span>.<span class="method">counting</span>()
+    ));
+
+<span class="comment">// Grupare cu mapping</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;<span class="type">String</span>&gt;&gt; numeByOras = persoane.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">groupingBy</span>(
+        <span class="type">Persoana</span>::getOras,
+        <span class="type">Collectors</span>.<span class="method">mapping</span>(<span class="type">Persoana</span>::getNume, <span class="type">Collectors</span>.<span class="method">toList</span>())
+    ));</code></pre>
+
+            <h3>partitioningBy() - Partiționare</h3>
+<pre><code><span class="comment">// Împărțire în două grupuri: majori și minori</span>
+<span class="type">Map</span>&lt;<span class="type">Boolean</span>, <span class="type">List</span>&lt;<span class="type">Persoana</span>&gt;&gt; majoriMinori = persoane.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">partitioningBy</span>(p -> p.<span class="method">getVarsta</span>() >= <span class="number">18</span>));
+
+<span class="type">List</span>&lt;<span class="type">Persoana</span>&gt; majori = majoriMinori.<span class="method">get</span>(<span class="keyword">true</span>);
+<span class="type">List</span>&lt;<span class="type">Persoana</span>&gt; minori = majoriMinori.<span class="method">get</span>(<span class="keyword">false</span>);</code></pre>
+
+            <h3>toMap() - Crearea de Maps</h3>
+<pre><code><span class="comment">// Mapare nume -> persoană</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Persoana</span>&gt; numeToPersoana = persoane.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toMap</span>(
+        <span class="type">Persoana</span>::getNume,
+        p -> p
+    ));
+
+<span class="comment">// Cu merge function pentru duplicate</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; orasToTotalVarsta = persoane.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toMap</span>(
+        <span class="type">Persoana</span>::getOras,
+        <span class="type">Persoana</span>::getVarsta,
+        <span class="type">Integer</span>::sum
+    ));</code></pre>
+        </section>
+
+        <section id="paralel">
+            <h2>Parallel Streams</h2>
+            <p>
+                Parallel streams permit procesarea datelor pe multiple thread-uri, 
+                exploatând procesoarele multi-core pentru performanță îmbunătățită.
+            </p>
+
+            <div class="info-box warning">
+                <h4>⚠️ Atenție</h4>
+                <p>
+                    Parallel streams nu sunt întotdeauna mai rapide! Overhead-ul de paralelizare 
+                    poate depăși beneficiile pentru colecții mici sau operații simple.
+                </p>
+            </div>
+
+<pre><code><span class="type">List</span>&lt;<span class="type">Integer</span>&gt; numereGasit = <span class="type">IntStream</span>.<span class="method">rangeClosed</span>(<span class="number">1</span>, <span class="number">1_000_000</span>)
+    .<span class="method">boxed</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());
+
+<span class="comment">// Stream secvențial</span>
+<span class="keyword">long</span> startSeq = <span class="type">System</span>.<span class="method">currentTimeMillis</span>();
+<span class="keyword">long</span> sumSeq = numereGasit.<span class="method">stream</span>()
+    .<span class="method">mapToLong</span>(n -> n * n)
+    .<span class="method">sum</span>();
+<span class="keyword">long</span> timeSeq = <span class="type">System</span>.<span class="method">currentTimeMillis</span>() - startSeq;
+
+<span class="comment">// Stream paralel</span>
+<span class="keyword">long</span> startPar = <span class="type">System</span>.<span class="method">currentTimeMillis</span>();
+<span class="keyword">long</span> sumPar = numereGasit.<span class="method">parallelStream</span>()
+    .<span class="method">mapToLong</span>(n -> n * n)
+    .<span class="method">sum</span>();
+<span class="keyword">long</span> timePar = <span class="type">System</span>.<span class="method">currentTimeMillis</span>() - startPar;
+
+<span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Secvențial: "</span> + timeSeq + <span class="string">"ms"</span>);
+<span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Paralel: "</span> + timePar + <span class="string">"ms"</span>);</code></pre>
+
+            <h3>Când să folosești Parallel Streams</h3>
+            <ul>
+                <li>Colecții mari (100,000+ elemente)</li>
+                <li>Operații computațional intensive</li>
+                <li>Când ordinea nu contează</li>
+                <li>Fără operații blocking sau I/O</li>
+                <li>Fără stare partajată mutabilă</li>
+            </ul>
+        </section>
+
+        <section id="optional">
+            <h2>Optional & Streams</h2>
+            <p>
+                <code>Optional</code> este un container care poate conține sau nu o valoare non-null. 
+                Stream API îl folosește pentru a evita NullPointerException.
+            </p>
+
+<pre><code><span class="type">List</span>&lt;<span class="type">String</span>&gt; nume = <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="string">"Ana"</span>, <span class="string">"Ion"</span>, <span class="string">"Maria"</span>);
+
+<span class="comment">// findFirst() returnează Optional</span>
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; primulCuA = nume.<span class="method">stream</span>()
+    .<span class="method">filter</span>(n -> n.<span class="method">startsWith</span>(<span class="string">"A"</span>))
+    .<span class="method">findFirst</span>();
+
+<span class="comment">// Verificare și extragere valoare</span>
+<span class="keyword">if</span> (primulCuA.<span class="method">isPresent</span>()) {
+    <span class="type">System</span>.out.<span class="method">println</span>(primulCuA.<span class="method">get</span>());
+}
+
+<span class="comment">// Sau mai elegant cu ifPresent()</span>
+primulCuA.<span class="method">ifPresent</span>(<span class="type">System</span>.out::println);
+
+<span class="comment">// orElse() - valoare default</span>
+<span class="type">String</span> rezultat = primulCuA.<span class="method">orElse</span>(<span class="string">"Niciun rezultat"</span>);
+
+<span class="comment">// orElseThrow() - aruncă excepție</span>
+<span class="type">String</span> obligatoriu = primulCuA
+    .<span class="method">orElseThrow</span>(() -> <span class="keyword">new</span> <span class="type">RuntimeException</span>(<span class="string">"Nu există!"</span>));
+
+<span class="comment">// Înlănțuire cu map()</span>
+<span class="type">Optional</span>&lt;<span class="type">Integer</span>&gt; lungime = primulCuA.<span class="method">map</span>(<span class="type">String</span>::length);</code></pre>
+
+            <h3>Stream din Optional (Java 9+)</h3>
+<pre><code><span class="comment">// Optional.stream() - util pentru flatMap</span>
+<span class="type">List</span>&lt;<span class="type">Optional</span>&lt;<span class="type">String</span>&gt;&gt; optionale = <span class="type">Arrays</span>.<span class="method">asList</span>(
+    <span class="type">Optional</span>.<span class="method">of</span>(<span class="string">"Ana"</span>),
+    <span class="type">Optional</span>.<span class="method">empty</span>(),
+    <span class="type">Optional</span>.<span class="method">of</span>(<span class="string">"Ion"</span>)
+);
+
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; prezente = optionale.<span class="method">stream</span>()
+    .<span class="method">flatMap</span>(<span class="type">Optional</span>::stream)
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());
+<span class="comment">// Rezultat: [Ana, Ion]</span></code></pre>
+        </section>
+
+        <section id="exemple">
+            <h2>Exemple Practice</h2>
+            <p>
+                Să punem în practică tot ce am învățat cu exemple reale și utile.
+            </p>
+
+            <h3>Exemplul 1: Procesare Listă de Produse</h3>
+<pre><code><span class="keyword">class</span> <span class="type">Produs</span> {
+    <span class="type">String</span> nume;
+    <span class="type">String</span> categorie;
+    <span class="keyword">double</span> pret;
+    <span class="keyword">boolean</span> inStoc;
+    <span class="comment">// constructori, getteri...</span>
+}
+
+<span class="type">List</span>&lt;<span class="type">Produs</span>&gt; produse = <span class="method">getProduse</span>();
+
+<span class="comment">// Top 3 cele mai scumpe produse în stoc din categoria "Electronice"</span>
+<span class="type">List</span>&lt;<span class="type">Produs</span>&gt; top3 = produse.<span class="method">stream</span>()
+    .<span class="method">filter</span>(p -> p.<span class="method">isInStoc</span>())
+    .<span class="method">filter</span>(p -> p.<span class="method">getCategorie</span>().<span class="method">equals</span>(<span class="string">"Electronice"</span>))
+    .<span class="method">sorted</span>(<span class="type">Comparator</span>.<span class="method">comparing</span>(<span class="type">Produs</span>::getPret).<span class="method">reversed</span>())
+    .<span class="method">limit</span>(<span class="number">3</span>)
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());
+
+<span class="comment">// Prețul mediu pe categorie</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; pretMediuCategorie = produse.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">groupingBy</span>(
+        <span class="type">Produs</span>::getCategorie,
+        <span class="type">Collectors</span>.<span class="method">averagingDouble</span>(<span class="type">Produs</span>::getPret)
+    ));
+
+<span class="comment">// Total valoare stoc</span>
+<span class="keyword">double</span> totalStoc = produse.<span class="method">stream</span>()
+    .<span class="method">filter</span>(<span class="type">Produs</span>::isInStoc)
+    .<span class="method">mapToDouble</span>(<span class="type">Produs</span>::getPret)
+    .<span class="method">sum</span>();</code></pre>
+
+            <h3>Exemplul 2: Procesare Text</h3>
+<pre><code><span class="type">String</span> text = <span class="string">"Java Streams sunt foarte puternice și expresive pentru procesarea datelor"</span>;
+
+<span class="comment">// Număr de cuvinte</span>
+<span class="keyword">long</span> nrCuvinte = <span class="type">Arrays</span>.<span class="method">stream</span>(text.<span class="method">split</span>(<span class="string">"\\s+"</span>))
+    .<span class="method">count</span>();
+
+<span class="comment">// Cel mai lung cuvânt</span>
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; celMaiLung = <span class="type">Arrays</span>.<span class="method">stream</span>(text.<span class="method">split</span>(<span class="string">"\\s+"</span>))
+    .<span class="method">max</span>(<span class="type">Comparator</span>.<span class="method">comparingInt</span>(<span class="type">String</span>::length));
+
+<span class="comment">// Frecvența literelor</span>
+<span class="type">Map</span>&lt;<span class="type">Character</span>, <span class="type">Long</span>&gt; frecventaLitere = text.<span class="method">toLowerCase</span>()
+    .<span class="method">chars</span>()
+    .<span class="method">filter</span>(<span class="type">Character</span>::isLetter)
+    .<span class="method">mapToObj</span>(c -> (<span class="keyword">char</span>) c)
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">groupingBy</span>(
+        c -> c,
+        <span class="type">Collectors</span>.<span class="method">counting</span>()
+    ));</code></pre>
+
+            <h3>Exemplul 3: Operații cu Date</h3>
+<pre><code><span class="keyword">import</span> java.time.*;
+<span class="keyword">import</span> java.time.temporal.*;
+
+<span class="comment">// Generare listă cu ultimele 30 de zile</span>
+<span class="type">List</span>&lt;<span class="type">LocalDate</span>&gt; ultimele30Zile = <span class="type">Stream</span>.<span class="method">iterate</span>(
+        <span class="type">LocalDate</span>.<span class="method">now</span>(),
+        date -> date.<span class="method">minusDays</span>(<span class="number">1</span>)
+    )
+    .<span class="method">limit</span>(<span class="number">30</span>)
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());
+
+<span class="comment">// Grupare comenzi după luna comenzii</span>
+<span class="type">Map</span>&lt;<span class="type">Month</span>, <span class="type">List</span>&lt;<span class="type">Comanda</span>&gt;&gt; comenziPerLuna = comenzi.<span class="method">stream</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">groupingBy</span>(
+        c -> c.<span class="method">getData</span>().<span class="method">getMonth</span>()
+    ));</code></pre>
+
+            <h3>Exemplul 4: Citire și Procesare Fișier</h3>
+<pre><code><span class="comment">// Citire CSV și creare obiecte</span>
+<span class="type">List</span>&lt;<span class="type">Persoana</span>&gt; persoane = <span class="type">Files</span>.<span class="method">lines</span>(<span class="type">Paths</span>.<span class="method">get</span>(<span class="string">"persoane.csv"</span>))
+    .<span class="method">skip</span>(<span class="number">1</span>) <span class="comment">// sări header</span>
+    .<span class="method">map</span>(line -> line.<span class="method">split</span>(<span class="string">","</span>))
+    .<span class="method">map</span>(parts -> <span class="keyword">new</span> <span class="type">Persoana</span>(
+        parts[<span class="number">0</span>],
+        <span class="type">Integer</span>.<span class="method">parseInt</span>(parts[<span class="number">1</span>]),
+        parts[<span class="number">2</span>]
+    ))
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());
+
+<span class="comment">// Căutare cuvinte într-un fișier log</span>
+<span class="keyword">long</span> errorCount = <span class="type">Files</span>.<span class="method">lines</span>(<span class="type">Paths</span>.<span class="method">get</span>(<span class="string">"app.log"</span>))
+    .<span class="method">filter</span>(line -> line.<span class="method">contains</span>(<span class="string">"ERROR"</span>))
+    .<span class="method">count</span>();</code></pre>
+
+            <div class="info-box">
+                <h4>🚀 Best Practices</h4>
+                <p>
+                    Folosește method references când e posibil (ex: <code>String::toUpperCase</code>). 
+                    Preferă operații stateless și evită efectele secundare. 
+                    Folosește primitive streams (<code>IntStream</code>, <code>LongStream</code>) pentru performanță.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Tutorial Java Streams — Creat cu ☕ pentru dezvoltatori Java</p>
+        <p>Bazat pe <a href="https://docs.oracle.com/javase/8/docs/api/java/util/stream/package-summary.html" target="_blank">Java 8 Stream API</a></p>
+    </footer>
+
+    <script>
+        // Smooth scroll pentru link-uri
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Adaugă efect de highlight la navigare
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.style.color = '';
+                if (link.getAttribute('href') === '#' + current) {
+                    link.style.color = 'var(--accent-cyan)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
